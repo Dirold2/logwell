@@ -1,6 +1,6 @@
 {
-  "name": "dirolog2",
-  "version": "0.1.1",
+  "name": "dlog2",
+  "version": "0.1.2",
   "description": "Isomorphic logging library for browser, Node, Bun and Deno",
   "type": "module",
   "main": "./dist/index.js",
@@ -37,12 +37,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dirold2/dirolog2.git"
+    "url": "git+https://github.com/dirold2/dlog2.git"
   },
   "bugs": {
-    "url": "https://github.com/dirold2/dirolog2/issues"
+    "url": "https://github.com/dirold2/dlog2/issues"
   },
-  "homepage": "https://github.com/dirold2/dirolog2#readme",
+  "homepage": "https://github.com/dirold2/dlog2#readme",
   "keywords": [
     "log",
     "logger",
