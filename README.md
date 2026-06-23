@@ -1,22 +1,22 @@
-# logwell
+# dirolog2
 
-[![npm version](https://img.shields.io/npm/v/logwell)](https://www.npmjs.com/package/logwell)
-[![npm bundle size](https://img.shields.io/bundlephobia/minzip/logwell)](https://bundlephobia.com/package/logwell)
-[![npm downloads](https://img.shields.io/npm/dw/logwell)](https://www.npmjs.com/package/logwell)
-[![License](https://img.shields.io/npm/l/logwell)](https://github.com/dirold2/logwell/blob/main/LICENSE)
+[![npm version](https://img.shields.io/npm/v/dirolog2)](https://www.npmjs.com/package/dirolog2)
+[![npm bundle size](https://img.shields.io/bundlephobia/minzip/dirolog2)](https://bundlephobia.com/package/dirolog2)
+[![npm downloads](https://img.shields.io/npm/dw/dirolog2)](https://www.npmjs.com/package/dirolog2)
+[![License](https://img.shields.io/npm/l/dirolog2)](https://github.com/dirold2/dirolog2/blob/main/LICENSE)
 
 Isomorphic logging library for browser, Node, Bun and Deno.
 
 ## Install
 
 ```sh
-npm install logwell
+npm install dirolog2
 ```
 
 ## Quick start
 
 ```ts
-import { initLogger, createLogger } from "logwell";
+import { initLogger, createLogger } from "dirolog2";
 
 // Global singleton logger
 const logger = initLogger({ level: "debug" });
@@ -94,7 +94,7 @@ Finalises all transports (closes streams, etc.).
 Outputs formatted logs to `console.error`/`warn`/`info`/`debug` with ANSI colors.
 
 ```ts
-import { ConsoleTransport } from "logwell/transports/console";
+import { ConsoleTransport } from "dirolog2/transports/console";
 ```
 
 ### FileTransport
@@ -102,7 +102,7 @@ import { ConsoleTransport } from "logwell/transports/console";
 Writes logs to a file with daily rotation (`%DATE%` placeholder in filename) and optional level filter.
 
 ```ts
-import { FileTransport } from "logwell/transports/file";
+import { FileTransport } from "dirolog2/transports/file";
 
 new FileTransport({
   filename: "app-%DATE%.log",
@@ -114,8 +114,8 @@ new FileTransport({
 ## Custom transport
 
 ```ts
-import type { LogEntry, Transport } from "logwell";
-import { formatLog } from "logwell/logger/formatters";
+import type { LogEntry, Transport } from "dirolog2";
+import { formatLog } from "dirolog2/logger/formatters";
 
 class MyTransport implements Transport {
   log(entry: LogEntry): void {

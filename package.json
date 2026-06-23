@@ -1,6 +1,6 @@
 {
-  "name": "logwell",
-  "version": "0.1.0",
+  "name": "dirolog2",
+  "version": "0.1.1",
   "description": "Isomorphic logging library for browser, Node, Bun and Deno",
   "type": "module",
   "main": "./dist/index.js",
@@ -37,12 +37,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dirold2/logwell.git"
+    "url": "git+https://github.com/dirold2/dirolog2.git"
   },
   "bugs": {
-    "url": "https://github.com/dirold2/logwell/issues"
+    "url": "https://github.com/dirold2/dirolog2/issues"
   },
-  "homepage": "https://github.com/dirold2/logwell#readme",
+  "homepage": "https://github.com/dirold2/dirolog2#readme",
   "keywords": [
     "log",
     "logger",
