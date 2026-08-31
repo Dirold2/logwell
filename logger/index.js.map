@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/logger/index.ts"],
+  "sourcesContent": ["export { createLogger, initLogger, getBaseLogger, LogwellLogger } from \"./core.js\";\nexport { default } from \"./core.js\";\nexport { ModuleState } from \"../types/index.js\";\nexport type { Transport, Logger, LogEntry } from \"../types/index.js\";\n"],
+  "mappings": "aAAA,OAAS,aAAc,WAAY,cAAe,kBAAqB,YACvE,OAAS,YAAe,YACxB,OAAS,gBAAmB",
+  "names": []
+}

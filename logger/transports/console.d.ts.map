@@ -1,0 +1,1 @@
+{"version":3,"file":"console.d.ts","sourceRoot":"","sources":["../../../src/logger/transports/console.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,QAAQ,EAAE,SAAS,EAAE,MAAM,sBAAsB,CAAC;AAGhE;;;;;GAKG;AACH,qBAAa,gBAAiB,YAAW,SAAS;IAChD,GAAG,CAAC,KAAK,EAAE,QAAQ,GAAG,IAAI,CAkBzB;CACF"}

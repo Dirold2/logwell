@@ -1,0 +1,2 @@
+"use strict";export const CURRENT_RUNTIME=typeof Bun<"u"?"bun":typeof Deno<"u"?"deno":typeof process<"u"&&process.versions?.node?"node":"browser";const e=CURRENT_RUNTIME==="node"||CURRENT_RUNTIME==="bun";export const SUPPORTS_FILE_IO=e,SUPPORTS_PROCESS_SIGNALS=e;export function getEnv(n){try{return process.env[n]}catch{return}}export function isDevelopment(){return getEnv("NODE_ENV")!=="production"}
+//# sourceMappingURL=platform.js.map
