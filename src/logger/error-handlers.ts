@@ -1,9 +1,12 @@
 import type { Logger } from "../types/index.js";
 
-function shutdownLogger(logger: Logger, signal: string): void {
+function shutdownLogger(logger: Logger, signal: string, exitCode: number): void {
   logger.info(`Graceful shutdown initiated (${signal})`);
-  logger.end?.();
-  setTimeout(() => process.exit(0), 200);
+
+  void Promise.race([
+    Promise.resolve(logger.end?.()),
+    new Promise<void>((resolve) => setTimeout(resolve, 200)),
+  ]).finally(() => process.exit(exitCode));
 }
 
 /**
@@ -14,7 +17,7 @@ function shutdownLogger(logger: Logger, signal: string): void {
  */
 export function registerErrorHandlers(logger: Logger): void {
   ["SIGINT", "SIGTERM"].forEach((signal) => {
-    process.once(signal, () => shutdownLogger(logger, signal));
+    process.once(signal, () => shutdownLogger(logger, signal, 0));
   });
 
   process.on("unhandledRejection", (reason) => {
@@ -41,6 +44,7 @@ export function registerErrorHandlers(logger: Logger): void {
       logger.error(`UNCAUGHT_EXCEPTION: ${error.message}`, {
         stack: error.stack,
       });
+      shutdownLogger(logger, "uncaughtException", 1);
     } catch {
       console.error("Error logging uncaught exception:", error);
     }

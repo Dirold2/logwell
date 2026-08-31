@@ -7,11 +7,11 @@ import { LOG_DIR } from "./config.js";
  * @ru Создаёт директорию для логов, если она не существует.
  * @en Creates the log directory if it does not exist.
  */
-export async function ensureLogDirExists(): Promise<void> {
+export async function ensureLogDirExists(logDir = LOG_DIR): Promise<void> {
   try {
-    await fs.access(LOG_DIR);
+    await fs.access(logDir);
   } catch {
-    await fs.mkdir(LOG_DIR, { recursive: true });
+    await fs.mkdir(logDir, { recursive: true });
   }
 }
 

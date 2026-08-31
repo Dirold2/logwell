@@ -1,5 +1,5 @@
-import { describe, test, expect, beforeEach } from "vitest";
-import { LogwellLogger, createLogger, initLogger, ModuleState } from "../src/index.js";
+import { describe, test, expect, beforeEach, vi } from "vitest";
+import { LogwellLogger, initLogger, ModuleState } from "../src/index.js";
 import { shouldLog, formatLog, formatTimestamp } from "../src/logger/formatters.js";
 import { CURRENT_RUNTIME, SUPPORTS_FILE_IO } from "../src/logger/platform.js";
 import { ConsoleTransport } from "../src/logger/transports/console.js";
@@ -61,6 +61,12 @@ describe("LogwellLogger", () => {
     logger.warn("should appear");
     expect(transport.entries).toHaveLength(1);
     expect(transport.entries[0]!.message).toBe("should appear");
+  });
+
+  test("adds a best-effort source location without V8-only dependencies", () => {
+    const logger = new LogwellLogger({ level: "debug", transports: [transport] });
+    logger.warn("source location");
+    expect(transport.entries[0]!.source).toMatch(/logger\.test\.ts:\d+/);
   });
 
   test("playerError handles Error object", () => {
@@ -127,6 +133,21 @@ describe("LogwellLogger", () => {
     expect(t2.entries).toHaveLength(1);
   });
 
+  test("continues when a transport throws", () => {
+    const failingTransport: Transport = {
+      log: () => {
+        throw new Error("transport failure");
+      },
+    };
+    const logger = new LogwellLogger({
+      level: "debug",
+      transports: [failingTransport, transport],
+    });
+
+    expect(() => logger.info("continues logging")).not.toThrow();
+    expect(transport.entries).toHaveLength(1);
+  });
+
   test("meta (module, state, url) appears in entry", () => {
     const logger = new LogwellLogger({ level: "debug", transports: [transport] });
     logger.info("with meta", { module: "MyMod", state: "STARTING", url: "/test" });
@@ -156,20 +177,26 @@ describe("createLogger via child()", () => {
 });
 
 describe("createLogger (global)", () => {
-  beforeEach(() => {
-    initLogger({ transports: [transport] });
-  });
+  test("creates child with module and state via factory", async () => {
+    vi.resetModules();
+    const { createLogger: createIsolatedLogger, initLogger: initIsolatedLogger } =
+      await import("../src/index.js");
+    initIsolatedLogger({ transports: [transport] });
 
-  test("creates child with module and state via factory", () => {
-    const child = createLogger("GlobalMod", ModuleState.STARTING);
+    const child = createIsolatedLogger("GlobalMod", ModuleState.STARTING);
     child.info("global child");
     expect(transport.entries[0]!.module).toBe("GlobalMod");
     expect(transport.entries[0]!.state).toBe(ModuleState.STARTING);
   });
 
-  test("caches logger for same key", () => {
-    const a = createLogger("CacheKey");
-    const b = createLogger("CacheKey");
+  test("caches logger for same key", async () => {
+    vi.resetModules();
+    const { createLogger: createIsolatedLogger, initLogger: initIsolatedLogger } =
+      await import("../src/index.js");
+    initIsolatedLogger({ transports: [transport] });
+
+    const a = createIsolatedLogger("CacheKey");
+    const b = createIsolatedLogger("CacheKey");
     expect(a).toBe(b);
   });
 });
@@ -196,6 +223,23 @@ describe("shouldLog", () => {
 
   test("debug is blocked at info level", () => {
     expect(shouldLog("info", "debug")).toBe(false);
+  });
+});
+
+describe("configuration", () => {
+  test("parses SHOW_SOURCE=false", async () => {
+    const previous = process.env.SHOW_SOURCE;
+    process.env.SHOW_SOURCE = "false";
+    vi.resetModules();
+
+    try {
+      const { SHOW_SOURCE } = await import("../src/logger/config.js");
+      expect(SHOW_SOURCE).toBe(false);
+    } finally {
+      if (previous === undefined) delete process.env.SHOW_SOURCE;
+      else process.env.SHOW_SOURCE = previous;
+      vi.resetModules();
+    }
   });
 });
 

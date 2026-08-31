@@ -99,7 +99,7 @@ import { ConsoleTransport } from "dlog2/transports/console";
 
 ### FileTransport
 
-Writes logs to a file with daily rotation (`%DATE%` placeholder in filename) and optional level filter.
+Available in Node and Bun. Writes logs to a file with daily rotation (`%DATE%` placeholder in filename) and optional level filter.
 
 ```ts
 import { FileTransport } from "dlog2/transports/file";
@@ -137,4 +137,4 @@ initLogger({ transports: [new MyTransport()] });
 | `DEBUG_ALL` | — | Enable debug for all modules |
 | `DEBUG_MODULES` | — | Comma-separated module names with debug enabled |
 | `DEBUG_EXCLUDE` | — | Comma-separated module names excluded from debug |
-| `SHOW_SOURCE` | `true` | Show caller file:line in warn/error entries |
+| `SHOW_SOURCE` | `true` | Show best-effort caller file:line in warn/error entries |

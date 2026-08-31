@@ -1,6 +1,8 @@
 import { defineConfig } from "vitest/config";
 import path from "path";
 
+const sourceDir = import.meta.dirname;
+
 export default defineConfig({
   test: {
     globals: true,
@@ -16,7 +18,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(sourceDir, "./src"),
     },
   },
 });

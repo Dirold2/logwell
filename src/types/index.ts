@@ -66,5 +66,5 @@ export interface Logger {
   debug(message: string, meta?: Record<string, unknown>): void;
   playerError(error: unknown, url?: string): void;
   child(meta: Record<string, unknown>): Logger;
-  end?(): void;
+  end?(): void | Promise<void>;
 }

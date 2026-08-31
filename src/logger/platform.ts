@@ -14,19 +14,20 @@ export const CURRENT_RUNTIME: Runtime = (() => {
 })();
 
 /**
- * Returns true if the current runtime supports file I/O (fs, streams).
+ * Node-compatible APIs are available in Node and Bun only. Deno and browsers
+ * use console transports unless the consumer supplies a compatible transport.
  */
-export const SUPPORTS_FILE_IO = CURRENT_RUNTIME !== "browser";
+const SUPPORTS_NODE_APIS = CURRENT_RUNTIME === "node" || CURRENT_RUNTIME === "bun";
 
 /**
- * Returns true if the current runtime supports process signals (SIGINT, etc.).
+ * Returns true if the current runtime supports this package's Node fs transport.
  */
-export const SUPPORTS_PROCESS_SIGNALS = CURRENT_RUNTIME !== "browser";
+export const SUPPORTS_FILE_IO = SUPPORTS_NODE_APIS;
 
 /**
- * Returns true if the current runtime supports Error.stack traces via callsites.
+ * Returns true if the current runtime supports Node process signals.
  */
-export const SUPPORTS_CALLSITES = CURRENT_RUNTIME !== "browser";
+export const SUPPORTS_PROCESS_SIGNALS = SUPPORTS_NODE_APIS;
 
 /**
  * Safe process.env access (guarded for browser).

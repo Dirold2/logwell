@@ -39,6 +39,22 @@ class SimpleCache<K, V> {
 
 const loggerCache = new SimpleCache<string, Logger>(100);
 
+class BufferedTransport implements Transport {
+  private entries: LogEntry[] = [];
+  private acceptingEntries = true;
+
+  log(entry: LogEntry): void {
+    if (this.acceptingEntries) this.entries.push({ ...entry });
+  }
+
+  drain(): LogEntry[] {
+    this.acceptingEntries = false;
+    const entries = this.entries;
+    this.entries = [];
+    return entries;
+  }
+}
+
 /**
  * @ru Основной класс логгера. Создаётся через конструктор или фабричные функции.
  * Реализует уровневую фильтрацию, цепочку транспортов, создание дочерних логгеров.
@@ -102,10 +118,8 @@ export class LogwellLogger implements Logger {
    * @ru Финализирует все транспорты (закрытие потоков и т.п.).
    * @en Finalises all transports (close streams, etc.).
    */
-  end(): void {
-    for (const t of this.transports) {
-      t.end?.();
-    }
+  async end(): Promise<void> {
+    await Promise.allSettled(this.transports.map((transport) => transport.end?.()));
   }
 
   /**
@@ -136,7 +150,15 @@ export class LogwellLogger implements Logger {
     }
 
     for (const transport of this.transports) {
-      transport.log(entry);
+      try {
+        transport.log(entry);
+      } catch (error) {
+        try {
+          console.error("[Logwell] Transport failed", error);
+        } catch {
+          // Logging must not interrupt the application.
+        }
+      }
     }
   }
 }
@@ -154,19 +176,26 @@ function logDebugConfig(logger: Logger): void {
   );
 }
 
-async function upgradeWithFileTransports(logger: LogwellLogger): Promise<void> {
+async function upgradeWithFileTransports(
+  logger: LogwellLogger,
+  logDir: string,
+  buffer: BufferedTransport,
+): Promise<void> {
   const { FileTransport } = await import("./transports/file.js");
   const { ensureLogDirExists } = await import("./store.js");
 
-  await ensureLogDirExists();
+  await ensureLogDirExists(logDir);
 
-  logger.addTransport(new FileTransport({ filename: "application-%DATE%.log", logDir: LOG_DIR }));
-  logger.addTransport(
-    new FileTransport({ filename: "error-%DATE%.log", level: "error", logDir: LOG_DIR }),
-  );
-  logger.addTransport(
-    new FileTransport({ filename: "player-error.log", level: "error", logDir: LOG_DIR }),
-  );
+  const fileTransports = [
+    new FileTransport({ filename: "application-%DATE%.log", logDir }),
+    new FileTransport({ filename: "error-%DATE%.log", level: "error", logDir }),
+    new FileTransport({ filename: "player-error.log", level: "error", logDir }),
+  ];
+  for (const transport of fileTransports) logger.addTransport(transport);
+
+  for (const entry of buffer.drain()) {
+    for (const transport of fileTransports) transport.log(entry);
+  }
 
   logger.debug("[Logwell] File transports initialized");
 }
@@ -213,14 +242,22 @@ export function initLogger(options?: {
     transports.push(new ConsoleTransport());
   }
 
+  const buffer = SUPPORTS_FILE_IO ? new BufferedTransport() : undefined;
+  if (buffer) transports.push(buffer);
+
   const logger = new LogwellLogger({
     level,
     transports: transports.length > 0 ? transports : [new ConsoleTransport()],
   });
   baseLogger = logger;
 
-  if (SUPPORTS_FILE_IO) {
-    void upgradeWithFileTransports(logger);
+  if (buffer) {
+    void upgradeWithFileTransports(logger, options?.logDir ?? LOG_DIR, buffer).catch((error) => {
+      buffer.drain();
+      logger.warn("[Logwell] File transports could not be initialized", {
+        stack: error instanceof Error ? error.stack : String(error),
+      });
+    });
   }
 
   if (options?.registerHandlers && SUPPORTS_PROCESS_SIGNALS) {

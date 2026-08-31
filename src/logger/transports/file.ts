@@ -56,7 +56,7 @@ export class FileTransport implements Transport {
    * @ru Закрывает файловый поток.
    * @en Closes the file stream.
    */
-  end(): void {
-    this.stream.end();
+  end(): Promise<void> {
+    return new Promise((resolve) => this.stream.end(resolve));
   }
 }

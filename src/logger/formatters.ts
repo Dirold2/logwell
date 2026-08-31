@@ -1,4 +1,3 @@
-import callsites from "callsites";
 import dayjs from "dayjs";
 import type { LogEntry } from "../types/index.js";
 import {
@@ -71,49 +70,30 @@ export function formatLog(entry: LogEntry, colorize: boolean): string {
 }
 
 /**
- * @ru Пытается определить файл/строку точки вызова для warn/error (через callsites).
- * @en Attempts to determine caller file/line for warn/error (via callsites).
+ * @ru Пытается определить файл/строку точки вызова для warn/error по Error.stack.
+ * @en Attempts to determine caller file/line for warn/error from Error.stack.
  */
 export function addCallerInfo(entry: LogEntry): void {
   if (!SHOW_SOURCE) return;
   if (entry.level !== "warn" && entry.level !== "error") return;
 
   try {
-    const frames = callsites();
-    let foundInSrc = false;
+    const frames: Array<{ filePath: string; line: string; normalizedPath: string }> = [];
+    for (const frame of new Error().stack?.split("\n").slice(1) ?? []) {
+      const match = frame.match(/(?:\(|@|\s)(.+?):(\d+):\d+\)?$/);
+      if (!match) continue;
 
-    for (const frame of frames) {
-      const filePath = frame.getFileName?.();
-      if (!filePath) continue;
-      const lower = filePath.toLowerCase();
-      if (lower.startsWith("node:")) continue;
-      if (CALLER_SKIP_PATTERNS.some((p) => lower.includes(p))) continue;
+      const filePath = match[1]!.trim().replace(/^at\s+/, "");
+      const normalizedPath = filePath.replaceAll("\\", "/").toLowerCase();
+      if (normalizedPath.startsWith("node:")) continue;
+      if (CALLER_SKIP_PATTERNS.some((pattern) => normalizedPath.includes(pattern))) continue;
 
-      const inSrc = lower.includes("/src/") || lower.includes("\\src\\");
-      if (!inSrc) continue;
-
-      const file = basename(filePath);
-      const line = frame.getLineNumber?.();
-      entry.source = line ? `${file}:${line}` : file;
-      foundInSrc = true;
-      break;
+      frames.push({ filePath, line: match[2]!, normalizedPath });
     }
 
-    if (!foundInSrc) {
-      for (const frame of frames) {
-        const filePath = frame.getFileName?.();
-        if (!filePath) continue;
-        const lower = filePath.toLowerCase();
-        if (lower.startsWith("node:")) continue;
-        if (CALLER_SKIP_PATTERNS.some((p) => lower.includes(p))) continue;
-
-        const file = basename(filePath);
-        const line = frame.getLineNumber?.();
-        entry.source = line ? `${file}:${line}` : file;
-        break;
-      }
-    }
+    const caller = frames.find((frame) => frame.normalizedPath.includes("/src/")) ?? frames[0];
+    if (caller) entry.source = `${basename(caller.filePath)}:${caller.line}`;
   } catch {
-    // ignore
+    // Source location is optional and must work across runtimes.
   }
 }

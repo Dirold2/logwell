@@ -27,7 +27,7 @@ export const LOG_LEVEL = env.LOG_LEVEL || "info";
  * @ru Показывать источник вызова (файл:строка) в warn/error.
  * @en Show caller source (file:line) in warn/error entries.
  */
-export const SHOW_SOURCE = Boolean(env.SHOW_SOURCE) !== false;
+export const SHOW_SOURCE = env.SHOW_SOURCE?.toLowerCase() !== "false";
 /**
  * @ru Максимальная длина стектрейса (символов) перед обрезанием.
  * @en Maximum stack trace length (characters) before truncation.
@@ -48,9 +48,15 @@ export const DEBUG_EXCLUDE = new Set((env.DEBUG_EXCLUDE || "").split(",").filter
  * @ru Флаг "debug для всех модулей" (из DEBUG_ALL env).
  * @en Flag "debug for all modules" (from DEBUG_ALL env).
  */
-export const DEBUG_ALL = Boolean(env.DEBUG_ALL) === true;
+export const DEBUG_ALL = env.DEBUG_ALL?.toLowerCase() === "true";
 
-export const CALLER_SKIP_PATTERNS = ["node_modules", "internal", "native"];
+export const CALLER_SKIP_PATTERNS = [
+  "node_modules",
+  "internal",
+  "native",
+  "/logger/formatters.",
+  "/logger/core.",
+];
 
 export const LEVEL_COLOR_OPEN: Record<string, string> = {
   error: "\x1b[31m",
